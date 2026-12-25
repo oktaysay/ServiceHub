@@ -5,4 +5,7 @@
     <Project Path="src/ServiceHub.Domain/ServiceHub.Domain.csproj" />
     <Project Path="src/ServiceHub.Infrastructure/ServiceHub.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ServiceHub.UnitTests/ServiceHub.UnitTests.csproj" />
+  </Folder>
 </Solution>
