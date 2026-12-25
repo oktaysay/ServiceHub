@@ -15,3 +15,15 @@ public record ServiceTicketResponse(
     string ProblemDescription,
     ServiceTicketStatus Status,
     DateTime CreatedAtUtc);
+
+    
+public record UsePartRequest(
+    Guid PartId,
+    [Range(1, int.MaxValue)] int Quantity);
+
+public record ServiceTicketPartResponse(
+    Guid Id,
+    Guid ServiceTicketId,
+    Guid PartId,
+    int Quantity,
+    DateTime UsedAtUtc);

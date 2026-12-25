@@ -113,6 +113,33 @@ namespace ServiceHub.Infrastructure.Persistence.Migrations
                     b.ToTable("ServiceTickets");
                 });
 
+            modelBuilder.Entity("ServiceHub.Domain.ServiceTickets.ServiceTicketPart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PartId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ServiceTicketId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartId");
+
+                    b.HasIndex("ServiceTicketId");
+
+                    b.ToTable("ServiceTicketParts");
+                });
+
             modelBuilder.Entity("ServiceHub.Domain.Devices.Device", b =>
                 {
                     b.HasOne("ServiceHub.Domain.Customers.Customer", null)
@@ -127,6 +154,21 @@ namespace ServiceHub.Infrastructure.Persistence.Migrations
                     b.HasOne("ServiceHub.Domain.Devices.Device", null)
                         .WithMany()
                         .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ServiceHub.Domain.ServiceTickets.ServiceTicketPart", b =>
+                {
+                    b.HasOne("ServiceHub.Domain.Parts.Part", null)
+                        .WithMany()
+                        .HasForeignKey("PartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ServiceHub.Domain.ServiceTickets.ServiceTicket", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceTicketId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

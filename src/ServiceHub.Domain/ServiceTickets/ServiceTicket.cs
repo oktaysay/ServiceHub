@@ -1,3 +1,4 @@
+using ServiceHub.Domain.Parts;
 namespace ServiceHub.Domain.ServiceTickets;
 
 public class ServiceTicket
@@ -33,6 +34,19 @@ public class ServiceTicket
         }
 
         Status = newStatus;
+    }
+
+        public ServiceTicketPart UsePart(Part part, int quantity)
+    {
+        if (Status != ServiceTicketStatus.Repairing)
+        {
+            throw new InvalidOperationException(
+                "Parts can only be used while the ticket is in Repairing status.");
+        }
+
+        part.DecreaseStock(quantity);
+
+        return new ServiceTicketPart(Id, part.Id, quantity);
     }
 
     private static bool CanChange(ServiceTicketStatus current, ServiceTicketStatus next)

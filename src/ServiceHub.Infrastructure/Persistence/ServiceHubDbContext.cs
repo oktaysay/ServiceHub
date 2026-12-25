@@ -17,6 +17,7 @@ public class ServiceHubDbContext : DbContext
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<Part> Parts => Set<Part>();
     public DbSet<ServiceTicket> ServiceTickets => Set<ServiceTicket>();
+    public DbSet<ServiceTicketPart> ServiceTicketParts => Set<ServiceTicketPart>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,6 +31,18 @@ public class ServiceHubDbContext : DbContext
             .HasOne<Device>()
             .WithMany()
             .HasForeignKey(ticket => ticket.DeviceId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ServiceTicketPart>()
+            .HasOne<ServiceTicket>()
+            .WithMany()
+            .HasForeignKey(usedPart => usedPart.ServiceTicketId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ServiceTicketPart>()
+            .HasOne<Part>()
+            .WithMany()
+            .HasForeignKey(usedPart => usedPart.PartId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

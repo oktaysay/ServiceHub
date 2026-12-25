@@ -82,6 +82,58 @@ public class ServiceTicketsController : ControllerBase
         return Ok(ToResponse(ticket));
     }
 
+        [HttpPost("{id:guid}/parts")]
+    public async Task<ActionResult<ServiceTicketPartResponse>> UsePart(
+        Guid id,
+        UsePartRequest request,
+        CancellationToken cancellationToken)
+    {
+        var ticket = await _dbContext.ServiceTickets
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+
+        if (ticket is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "Service ticket was not found.");
+        }
+
+        var part = await _dbContext.Parts
+            .FirstOrDefaultAsync(p => p.Id == request.PartId, cancellationToken);
+
+        if (part is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "Part was not found.");
+        }
+
+        ServiceTicketPart usedPart;
+
+        try
+        {
+            usedPart = ticket.UsePart(part, request.Quantity);
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: exception.Message);
+        }
+
+        _dbContext.ServiceTicketParts.Add(usedPart);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            new ServiceTicketPartResponse(
+                usedPart.Id,
+                usedPart.ServiceTicketId,
+                usedPart.PartId,
+                usedPart.Quantity,
+                usedPart.UsedAtUtc));
+    }
+
     private static ServiceTicketResponse ToResponse(ServiceTicket ticket)
     {
         return new ServiceTicketResponse(
