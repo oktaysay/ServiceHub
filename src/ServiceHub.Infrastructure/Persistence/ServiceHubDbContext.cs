@@ -1,12 +1,15 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServiceHub.Domain.Customers;
 using ServiceHub.Domain.Devices;
 using ServiceHub.Domain.Parts;
 using ServiceHub.Domain.ServiceTickets;
+using ServiceHub.Infrastructure.Identity;
 
 namespace ServiceHub.Infrastructure.Persistence;
 
-public class ServiceHubDbContext : DbContext
+public class ServiceHubDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
 {
     public ServiceHubDbContext(DbContextOptions<ServiceHubDbContext> options)
         : base(options)
@@ -21,10 +24,12 @@ public class ServiceHubDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-       modelBuilder.Entity<Part>()
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Part>()
             .Property<uint>("Version")
             .IsRowVersion();
-       
+
         modelBuilder.Entity<Device>()
             .HasOne<Customer>()
             .WithMany()
