@@ -1,8 +1,12 @@
+using ServiceHub.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddTransient<InstanceTracker>();
+builder.Services.AddScoped<InstanceTracker>();
+builder.Services.AddSingleton<InstanceTracker>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
