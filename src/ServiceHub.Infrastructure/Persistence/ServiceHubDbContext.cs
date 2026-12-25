@@ -21,10 +21,20 @@ public class ServiceHubDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<Part> Parts => Set<Part>();
     public DbSet<ServiceTicket> ServiceTickets => Set<ServiceTicket>();
     public DbSet<ServiceTicketPart> ServiceTicketParts => Set<ServiceTicketPart>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<RefreshToken>()
+            .HasIndex(token => token.TokenHash)
+            .IsUnique();
+
+        modelBuilder.Entity<RefreshToken>()
+            .HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(token => token.UserId);
 
         modelBuilder.Entity<Part>()
             .Property<uint>("Version")

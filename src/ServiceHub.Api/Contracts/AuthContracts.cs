@@ -8,9 +8,10 @@ public record RegisterRequest(
 
 public record RegisterResponse(Guid Id, string Email);
 
-
 public record LoginRequest(
     [Required] string Email,
     [Required] string Password);
 
-public record LoginResponse(string AccessToken);
+public record LoginResponse(string AccessToken, string RefreshToken);
+
+public record RefreshRequest([Required] string RefreshToken);
