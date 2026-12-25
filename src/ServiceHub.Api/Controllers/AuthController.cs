@@ -6,6 +6,7 @@ using ServiceHub.Infrastructure.Identity;
 
 namespace ServiceHub.Api.Controllers;
 
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 [ApiController]
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
