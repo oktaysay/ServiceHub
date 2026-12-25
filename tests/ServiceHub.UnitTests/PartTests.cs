@@ -1,0 +1,26 @@
+using ServiceHub.Domain.Parts;
+
+namespace ServiceHub.UnitTests;
+
+public class PartTests
+{
+    [Fact]
+    public void DecreaseStock_WhenStockIsEnough_ReducesQuantity()
+    {
+        var part = new Part("Screen", 3);
+
+        part.DecreaseStock(2);
+
+        Assert.Equal(1, part.StockQuantity);
+    }
+
+    [Fact]
+    public void DecreaseStock_WhenStockIsNotEnough_ThrowsException()
+    {
+        var part = new Part("Screen", 3);
+
+        Assert.Throws<InvalidOperationException>(() => part.DecreaseStock(5));
+
+        Assert.Equal(3, part.StockQuantity);
+    }
+}
