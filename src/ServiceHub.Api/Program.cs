@@ -48,6 +48,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    using var scope = app.Services.CreateScope();
+    await IdentitySeeder.SeedAsync(
+        scope.ServiceProvider,
+        app.Configuration["Seed:AdminEmail"],
+        app.Configuration["Seed:AdminPassword"]);
 }
 
 app.UseHttpsRedirection();
