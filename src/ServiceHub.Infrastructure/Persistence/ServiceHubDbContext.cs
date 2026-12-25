@@ -21,6 +21,10 @@ public class ServiceHubDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+       modelBuilder.Entity<Part>()
+            .Property<uint>("Version")
+            .IsRowVersion();
+       
         modelBuilder.Entity<Device>()
             .HasOne<Customer>()
             .WithMany()

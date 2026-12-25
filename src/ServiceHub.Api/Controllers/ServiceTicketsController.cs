@@ -120,9 +120,18 @@ public class ServiceTicketsController : ControllerBase
                 statusCode: StatusCodes.Status409Conflict,
                 detail: exception.Message);
         }
-
         _dbContext.ServiceTicketParts.Add(usedPart);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "Stock was changed by another user. Please try again.");
+        }
 
         return StatusCode(
             StatusCodes.Status201Created,
