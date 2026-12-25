@@ -17,6 +17,7 @@ public class PartsController : ControllerBase
         _dbContext = dbContext;
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<PartResponse>> Create(
         CreatePartRequest request,
