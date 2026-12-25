@@ -1,0 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using ServiceHub.Domain.Customers;
+using ServiceHub.Domain.Devices;
+using ServiceHub.Domain.Parts;
+using ServiceHub.Domain.ServiceTickets;
+
+namespace ServiceHub.Infrastructure.Persistence;
+
+public class ServiceHubDbContext : DbContext
+{
+    public ServiceHubDbContext(DbContextOptions<ServiceHubDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Device> Devices => Set<Device>();
+    public DbSet<Part> Parts => Set<Part>();
+    public DbSet<ServiceTicket> ServiceTickets => Set<ServiceTicket>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Device>()
+            .HasOne<Customer>()
+            .WithMany()
+            .HasForeignKey(device => device.CustomerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ServiceTicket>()
+            .HasOne<Device>()
+            .WithMany()
+            .HasForeignKey(ticket => ticket.DeviceId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
