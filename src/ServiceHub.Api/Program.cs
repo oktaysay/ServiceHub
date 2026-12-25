@@ -17,6 +17,8 @@ builder.Services
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ServiceHubDbContext>();
 
+builder.Services.AddSingleton<ServiceHub.Api.Services.JwtTokenService>();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
