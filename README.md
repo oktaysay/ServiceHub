@@ -59,7 +59,7 @@ stateDiagram-v2
 | POST | /api/auth/login | Public |
 | POST | /api/auth/refresh | Public |
 | GET, POST | /api/customers | Signed in |
-| GET | /api/customers/{id} | Signed in |
+| GET, PUT | /api/customers/{id} | Signed in |
 | POST | /api/devices | Signed in |
 | GET | /api/devices/{id} | Signed in |
 | GET | /api/parts | Signed in |
