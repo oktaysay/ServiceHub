@@ -281,6 +281,8 @@ namespace ServiceHub.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DeviceId");
 
+                    b.HasIndex("Status", "CreatedAtUtc");
+
                     b.ToTable("ServiceTickets");
                 });
 
