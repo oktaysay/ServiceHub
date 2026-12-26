@@ -2,6 +2,7 @@ using ServiceHub.Domain.ErpTransfers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiceHub.Api.Contracts;
+using ServiceHub.Api.Services;
 using ServiceHub.Domain.ServiceTickets;
 using ServiceHub.Infrastructure.Persistence;
 
@@ -83,6 +84,7 @@ public class ServiceTicketsController : ControllerBase
     public async Task<ActionResult<ServiceTicketPartResponse>> UsePart(
         Guid id,
         UsePartRequest request,
+        [FromServices] PartListCache partListCache,
         CancellationToken cancellationToken)
     {
         var ticket = await _dbContext.ServiceTickets
@@ -105,6 +107,7 @@ public class ServiceTicketsController : ControllerBase
 
         _dbContext.ServiceTicketParts.Add(usedPart);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await partListCache.RemoveAsync(cancellationToken);
 
         return StatusCode(
             StatusCodes.Status201Created,

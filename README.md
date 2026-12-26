@@ -16,6 +16,7 @@ It is a learning project based on a real repair shop workflow.
 - Central error handling with ProblemDetails
 - ERP integration with outbox, retry, timeout and idempotency (simulated ERP)
 - Hangfire job sends pending ERP transfers every minute
+- Redis cache for the part list, with a fast fallback when Redis is down
 
 ## Architecture
 
@@ -59,6 +60,7 @@ stateDiagram-v2
 | GET | /api/customers/{id} | Signed in |
 | POST | /api/devices | Signed in |
 | GET | /api/devices/{id} | Signed in |
+| GET | /api/parts | Signed in |
 | POST | /api/parts | Admin |
 | GET | /api/parts/{id} | Signed in |
 | POST | /api/service-tickets | Signed in |
@@ -99,4 +101,4 @@ GitHub Actions builds the solution and runs the tests on every pull request.
 
 ## Planned
 
-- Redis cache
+- SOAP/XML example for the ERP
