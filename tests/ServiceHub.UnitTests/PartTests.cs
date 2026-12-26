@@ -16,6 +16,16 @@ public class PartTests
     }
 
     [Fact]
+    public void DecreaseStock_WhenQuantityEqualsStock_LeavesZero()
+    {
+        var part = new Part("Screen", 3);
+
+        part.DecreaseStock(3);
+
+        Assert.Equal(0, part.StockQuantity);
+    }
+
+    [Fact]
     public void DecreaseStock_WhenStockIsNotEnough_ThrowsException()
     {
         var part = new Part("Screen", 3);
