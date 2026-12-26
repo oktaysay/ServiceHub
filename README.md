@@ -15,6 +15,7 @@ It is a learning project based on a real repair shop workflow.
 - Admin role for creating parts
 - Central error handling with ProblemDetails
 - ERP integration with outbox, retry, timeout and idempotency (simulated ERP)
+- Hangfire job sends pending ERP transfers every minute
 
 ## Architecture
 
@@ -98,5 +99,4 @@ GitHub Actions builds the solution and runs the tests on every pull request.
 
 ## Planned
 
-- Background jobs with Hangfire
 - Redis cache

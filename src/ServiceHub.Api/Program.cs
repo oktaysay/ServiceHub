@@ -1,15 +1,18 @@
-using ServiceHub.Infrastructure.Erp;
 using System.Text;
 using System.Text.Json.Serialization;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ServiceHub.Api.Services;
+using ServiceHub.Infrastructure.Erp;
 using ServiceHub.Infrastructure.Identity;
 using ServiceHub.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+var useHangfire = !builder.Environment.IsEnvironment("Testing");
 
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -44,6 +47,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<ErpTransferSender>();
 builder.Services
@@ -58,7 +62,15 @@ builder.Services
         options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(20);
     });
 
-builder.Services.AddOpenApi();
+if (useHangfire)
+{
+    builder.Services.AddHangfire(configuration => configuration
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(
+            builder.Configuration.GetConnectionString("ServiceHub"))));
+    builder.Services.AddHangfireServer(options => options.WorkerCount = 1);
+}
 
 var app = builder.Build();
 
@@ -74,12 +86,24 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
-
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireAuthorization();
+
+if (useHangfire)
+{
+    app.Services.GetRequiredService<IRecurringJobManager>()
+        .AddOrUpdate<ErpTransferJob>(
+            "send-erp-transfers",
+            job => job.RunAsync(CancellationToken.None),
+            Cron.Minutely());
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseHangfireDashboard("/hangfire");
+    }
+}
 
 app.Run();
