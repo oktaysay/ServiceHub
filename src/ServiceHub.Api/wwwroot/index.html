@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServiceHub | Cihaz takibi</title>
+  <style>
+    :root { --ink: #17324d; --muted: #5b7083; --line: #d5dee6; --accent: #0f766e; --bad: #b42318; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #eef3f6; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 56px 20px; }
+    .brand { font-weight: 700; color: var(--accent); margin: 0 0 24px; }
+    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+    p { margin: 0; color: var(--muted); }
+    form { display: flex; gap: 8px; margin: 28px 0 8px; }
+    input { flex: 1; min-width: 0; padding: 12px 14px; font: 600 18px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; }
+    button { padding: 12px 20px; font: 600 16px system-ui, sans-serif; color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    input:focus-visible, button:focus-visible { outline: 3px solid #7cc4bd; outline-offset: 2px; }
+    #error { color: var(--bad); min-height: 24px; }
+    #result { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; }
+    #device { font-size: 20px; margin: 0; }
+    ol { list-style: none; margin: 20px 0 0; padding: 0; }
+    li { position: relative; padding: 0 0 18px 30px; color: var(--muted); }
+    li:last-child { padding-bottom: 0; }
+    li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: #fff; }
+    li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 21px; bottom: -3px; width: 2px; background: var(--line); }
+    li.done::before { background: var(--accent); border-color: var(--accent); }
+    li.done:not(:last-child)::after { background: var(--accent); }
+    li.current { color: var(--ink); font-weight: 700; }
+    li.current::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px #cfe9e6; }
+    li.cancelled { color: var(--bad); font-weight: 700; }
+    li.cancelled::before { background: var(--bad); border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">ServiceHub</p>
+    <h1>Cihazınız ne durumda?</h1>
+    <p>Servis fişinizdeki 10 haneli takip kodunu yazın.</p>
+
+    <form id="form">
+      <input id="code" aria-label="Takip kodu" maxlength="10" autocomplete="off" required>
+      <button id="button">Sorgula</button>
+    </form>
+    <p id="error" role="alert"></p>
+
+    <section id="result" hidden>
+      <h2 id="device"></h2>
+      <p id="date"></p>
+      <ol id="steps"></ol>
+    </section>
+  </main>
+
+  <script>
+    const steps = {
+      Received: "Teslim alındı",
+      Diagnosing: "Arıza tespit ediliyor",
+      WaitingApproval: "Onayınız bekleniyor",
+      Repairing: "Onarılıyor",
+      Completed: "Onarım tamamlandı",
+      Delivered: "Teslim edildi"
+    };
+    const get = id => document.getElementById(id);
+
+    function addStep(text, className) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      item.className = className;
+      get("steps").append(item);
+    }
+
+    function show(record) {
+      get("device").textContent = record.device;
+      get("date").textContent = "Kayıt tarihi: " +
+        new Date(record.createdAtUtc).toLocaleDateString("tr-TR", { dateStyle: "long" });
+      get("steps").replaceChildren();
+
+      if (record.status === "Cancelled") {
+        addStep("Kayıt iptal edildi", "cancelled");
+      } else {
+        const names = Object.keys(steps);
+        const current = names.indexOf(record.status);
+        names.forEach((name, index) => addStep(
+          steps[name], index < current ? "done" : index === current ? "current" : ""));
+      }
+
+      get("result").hidden = false;
+    }
+
+    get("form").addEventListener("submit", async event => {
+      event.preventDefault();
+      get("error").textContent = "";
+      get("result").hidden = true;
+      get("button").disabled = true;
+
+      try {
+        const code = encodeURIComponent(get("code").value.trim());
+        const response = await fetch("api/tracking/" + code);
+
+        if (response.ok) {
+          show(await response.json());
+        } else if (response.status === 404) {
+          get("error").textContent = "Bu kodla bir kayıt bulunamadı. Kodu kontrol edip tekrar deneyin.";
+        } else {
+          get("error").textContent = "Şu an sorgulama yapılamıyor. Biraz sonra tekrar deneyin.";
+        }
+      } catch {
+        get("error").textContent = "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.";
+      } finally {
+        get("button").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
