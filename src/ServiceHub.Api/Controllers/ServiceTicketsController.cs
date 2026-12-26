@@ -1,3 +1,4 @@
+using ServiceHub.Domain.ErpTransfers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiceHub.Api.Contracts;
@@ -67,6 +68,12 @@ public class ServiceTicketsController : ControllerBase
         }
 
         ticket.ChangeStatus(request.Status);
+
+        if (ticket.Status == ServiceTicketStatus.Completed)
+        {
+            _dbContext.ErpTransfers.Add(new ErpTransfer(ticket.Id));
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(ticket));

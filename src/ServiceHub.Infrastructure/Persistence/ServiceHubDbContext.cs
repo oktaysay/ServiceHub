@@ -1,3 +1,4 @@
+using ServiceHub.Domain.ErpTransfers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -22,10 +23,21 @@ public class ServiceHubDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<ServiceTicket> ServiceTickets => Set<ServiceTicket>();
     public DbSet<ServiceTicketPart> ServiceTicketParts => Set<ServiceTicketPart>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<ErpTransfer> ErpTransfers => Set<ErpTransfer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ErpTransfer>()
+            .HasIndex(transfer => transfer.ServiceTicketId)
+            .IsUnique();
+
+        modelBuilder.Entity<ErpTransfer>()
+            .HasOne<ServiceTicket>()
+            .WithMany()
+            .HasForeignKey(transfer => transfer.ServiceTicketId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<RefreshToken>()
             .HasIndex(token => token.TokenHash)

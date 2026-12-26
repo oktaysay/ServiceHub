@@ -14,6 +14,7 @@ It is a learning project based on a real repair shop workflow.
 - JWT authentication with refresh token rotation
 - Admin role for creating parts
 - Central error handling with ProblemDetails
+- ERP integration with outbox, retry, timeout and idempotency (simulated ERP)
 
 ## Architecture
 
@@ -63,6 +64,8 @@ stateDiagram-v2
 | GET | /api/service-tickets/{id} | Signed in |
 | PATCH | /api/service-tickets/{id}/status | Signed in |
 | POST | /api/service-tickets/{id}/parts | Signed in |
+| GET | /api/erp-transfers | Admin |
+| POST | /api/erp-transfers/send | Admin |
 
 ## Run locally
 
@@ -95,6 +98,5 @@ GitHub Actions builds the solution and runs the tests on every pull request.
 
 ## Planned
 
-- ERP integration with a mock API
 - Background jobs with Hangfire
 - Redis cache
