@@ -62,6 +62,12 @@ else
 }
 
 builder.Services.AddScoped<ErpTransferSender>();
+builder.Services.AddHttpClient<ErpSoapClient>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["Erp:BaseUrl"] ?? "http://localhost:5200");
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
 builder.Services
     .AddHttpClient<ErpClient>(client =>
         client.BaseAddress = new Uri(
