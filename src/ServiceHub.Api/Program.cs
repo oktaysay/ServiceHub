@@ -48,6 +48,18 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<PartListCache>();
+
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+else
+{
+    builder.Services.AddStackExchangeRedisCache(options =>
+        options.Configuration = builder.Configuration["Redis:Connection"]
+            ?? "localhost:6379,abortConnect=false,connectTimeout=1000,asyncTimeout=1000");
+}
 
 builder.Services.AddScoped<ErpTransferSender>();
 builder.Services

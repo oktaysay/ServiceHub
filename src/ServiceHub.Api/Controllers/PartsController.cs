@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiceHub.Api.Contracts;
+using ServiceHub.Api.Services;
 using ServiceHub.Domain.Parts;
 using ServiceHub.Infrastructure.Persistence;
 
@@ -11,13 +13,36 @@ namespace ServiceHub.Api.Controllers;
 public class PartsController : ControllerBase
 {
     private readonly ServiceHubDbContext _dbContext;
+    private readonly PartListCache _partListCache;
 
-    public PartsController(ServiceHubDbContext dbContext)
+    public PartsController(ServiceHubDbContext dbContext, PartListCache partListCache)
     {
         _dbContext = dbContext;
+        _partListCache = partListCache;
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [HttpGet]
+    public async Task<ActionResult<List<PartResponse>>> GetAll(
+        CancellationToken cancellationToken)
+    {
+        var cachedParts = await _partListCache.GetAsync(cancellationToken);
+
+        if (cachedParts is not null)
+        {
+            return Ok(cachedParts);
+        }
+
+        var parts = await _dbContext.Parts
+            .OrderBy(p => p.Name)
+            .Select(p => new PartResponse(p.Id, p.Name, p.StockQuantity))
+            .ToListAsync(cancellationToken);
+
+        await _partListCache.SetAsync(parts, cancellationToken);
+
+        return Ok(parts);
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<PartResponse>> Create(
         CreatePartRequest request,
@@ -27,6 +52,7 @@ public class PartsController : ControllerBase
 
         _dbContext.Parts.Add(part);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _partListCache.RemoveAsync(cancellationToken);
 
         return CreatedAtAction(
             nameof(GetById), new { id = part.Id }, ToResponse(part));

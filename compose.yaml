@@ -12,5 +12,13 @@ services:
       - postgres-data:/var/lib/postgresql/data
     mem_limit: 512m
 
+  redis:
+    image: redis:7-alpine
+    container_name: servicehub-redis
+    command: redis-server --save "" --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+    mem_limit: 128m
+
 volumes:
   postgres-data:
