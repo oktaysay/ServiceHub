@@ -4,6 +4,7 @@
     <Project Path="src/ServiceHub.Application/ServiceHub.Application.csproj" />
     <Project Path="src/ServiceHub.Domain/ServiceHub.Domain.csproj" />
     <Project Path="src/ServiceHub.Infrastructure/ServiceHub.Infrastructure.csproj" />
+    <Project Path="src/ServiceHub.MockErp/ServiceHub.MockErp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ServiceHub.IntegrationTests/ServiceHub.IntegrationTests.csproj" />

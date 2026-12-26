@@ -1,3 +1,4 @@
+using ServiceHub.Infrastructure.Erp;
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -43,6 +44,20 @@ builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton<JwtTokenService>();
+
+builder.Services.AddScoped<ErpTransferSender>();
+builder.Services
+    .AddHttpClient<ErpClient>(client =>
+        client.BaseAddress = new Uri(
+            builder.Configuration["Erp:BaseUrl"] ?? "http://localhost:5200"))
+    .AddStandardResilienceHandler(options =>
+    {
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(3);
+        options.Retry.MaxRetryAttempts = 3;
+        options.Retry.Delay = TimeSpan.FromSeconds(1);
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(20);
+    });
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
