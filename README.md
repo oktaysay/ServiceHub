@@ -5,11 +5,13 @@
 Technical service and stock management API built with ASP.NET Core and PostgreSQL.
 It is a learning project based on a real repair shop workflow.
 
+![Ticket tracking page](docs/tracking.png)
+
 ## Features
 
 - Customer, device, part and service ticket endpoints
 - Service ticket status rules: a device cannot be delivered before it is repaired
-- Public ticket tracking with a random code, without personal data
+- Public ticket tracking page with a random code, without personal data
 - Parts used in repairs decrease stock in the same transaction
 - Optimistic concurrency prevents two users from taking the last part
 - JWT authentication with refresh token rotation
