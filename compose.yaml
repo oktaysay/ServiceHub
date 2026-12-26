@@ -20,5 +20,29 @@ services:
       - "127.0.0.1:6379:6379"
     mem_limit: 128m
 
+  mock-erp:
+    profiles: [app]
+    build:
+      context: .
+      args:
+        PROJECT: ServiceHub.MockErp
+    mem_limit: 256m
+
+  api:
+    profiles: [app]
+    build:
+      context: .
+      args:
+        PROJECT: ServiceHub.Api
+    environment:
+      ConnectionStrings__ServiceHub: Host=postgres;Port=5432;Database=servicehub;Username=servicehub;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?missing}
+      Redis__Connection: redis:6379,abortConnect=false,connectTimeout=1000,asyncTimeout=1000
+      Erp__BaseUrl: http://mock-erp:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [postgres, redis, mock-erp]
+    mem_limit: 512m
+
 volumes:
   postgres-data:
