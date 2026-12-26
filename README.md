@@ -89,11 +89,12 @@ To create a development admin user, set `Seed:AdminEmail` and `Seed:AdminPasswor
 dotnet test
 ```
 
+Integration tests start a temporary PostgreSQL container, so Docker must be running.
+
 GitHub Actions builds the solution and runs the tests on every pull request.
 
 ## Planned
 
-- Integration tests
 - ERP integration with a mock API
 - Background jobs with Hangfire
 - Redis cache
