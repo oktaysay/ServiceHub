@@ -14,7 +14,8 @@ public record ServiceTicketResponse(
     Guid DeviceId,
     string ProblemDescription,
     ServiceTicketStatus Status,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string TrackingCode);
 
     
 public record UsePartRequest(

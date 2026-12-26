@@ -131,6 +131,7 @@ public class ServiceTicketsController : ControllerBase
             ticket.DeviceId,
             ticket.ProblemDescription,
             ticket.Status,
-            ticket.CreatedAtUtc);
+            ticket.CreatedAtUtc,
+            ticket.TrackingCode);
     }
 }
