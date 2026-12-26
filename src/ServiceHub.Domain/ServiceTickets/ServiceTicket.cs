@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using ServiceHub.Domain.Parts;
 namespace ServiceHub.Domain.ServiceTickets;
 
@@ -8,6 +9,7 @@ public class ServiceTicket
     public string ProblemDescription { get; private set; }
     public ServiceTicketStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+    public string TrackingCode { get; private set; }
 
     public ServiceTicket(Guid deviceId, string problemDescription)
     {
@@ -23,6 +25,7 @@ public class ServiceTicket
         ProblemDescription = problemDescription.Trim();
         Status = ServiceTicketStatus.Received;
         CreatedAtUtc = DateTime.UtcNow;
+        TrackingCode = RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 10);
     }
 
     public void ChangeStatus(ServiceTicketStatus newStatus)

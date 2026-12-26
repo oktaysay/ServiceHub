@@ -9,6 +9,7 @@ It is a learning project based on a real repair shop workflow.
 
 - Customer, device, part and service ticket endpoints
 - Service ticket status rules: a device cannot be delivered before it is repaired
+- Public ticket tracking with a random code, without personal data
 - Parts used in repairs decrease stock in the same transaction
 - Optimistic concurrency prevents two users from taking the last part
 - JWT authentication with refresh token rotation
@@ -58,6 +59,7 @@ stateDiagram-v2
 | POST | /api/auth/register | Public |
 | POST | /api/auth/login | Public |
 | POST | /api/auth/refresh | Public |
+| GET | /api/tracking/{code} | Public |
 | GET, POST | /api/customers | Signed in |
 | GET, PUT | /api/customers/{id} | Signed in |
 | POST | /api/devices | Signed in |

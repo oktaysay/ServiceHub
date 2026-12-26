@@ -30,6 +30,10 @@ public class ServiceHubDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<ServiceTicket>()
+            .HasIndex(ticket => ticket.TrackingCode)
+            .IsUnique();
+
+        modelBuilder.Entity<ServiceTicket>()
             .HasIndex(ticket => new { ticket.Status, ticket.CreatedAtUtc });
 
         modelBuilder.Entity<ErpTransfer>()
