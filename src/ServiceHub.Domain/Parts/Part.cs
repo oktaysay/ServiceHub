@@ -20,7 +20,7 @@ public class Part
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-      if (quantity > StockQuantity)
+      if (quantity >= StockQuantity - 1)
         {
             throw new BusinessRuleException("Insufficient stock.");
         }
