@@ -32,3 +32,30 @@
 
 - Uyguladım: 10 paralel istekle race condition'ı yeniden üretme
 - Yardımla yaptım: optimistic concurrency ile düzeltme
+## Aşama 5: Hata yönetimi
+
+- Yardımla yaptım: GlobalExceptionHandler, BusinessRuleException
+- ayrıntı log'a yazılır, kullanıcıya gösterilmez
+
+## Aşama 7: Kimlik doğrulama
+
+- Yardımla yaptım: Identity, JWT, refresh token, Admin rolü
+- 401 ve 403 farkı
+- refresh token'ın neden hash'lendiği
+
+## Aşama 8: Redis
+
+- Yardımla yaptım: parça listesi cache'i, Redis kapanınca hızlı devam etme
+- cache invalidation, PostgreSQL ve Redis farkı, Singleton kullanımı
+
+## Aşama 9 ve 10: Hangfire ve ERP
+
+- Yardımla yaptım: outbox tablosu, retry, timeout, Hangfire işi
+-  idempotency ve unique constraint ilişkisi
+- Not: ERP gerçek değil, simülasyon
+
+## Aşama 12 ve 13: Test ve CI
+
+- Uyguladım: kalan pipeline log'unu okuyup hatayı bulma, branch koruması
+- Yardımla yaptım: integration testler, GitHub Actions
+-  unit test ve integration test farkı
