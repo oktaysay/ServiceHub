@@ -80,6 +80,7 @@ Requires the .NET 10 SDK and Docker.
 
 ```bash
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+echo "JWT_KEY=$(openssl rand -hex 32)" >> .env
 source .env
 docker compose up -d
 
@@ -93,6 +94,15 @@ dotnet run --project src/ServiceHub.Api --launch-profile http
 
 To create a development admin user, set `Seed:AdminEmail` and `Seed:AdminPassword` in User Secrets.
 
+## Run with Docker
+
+Create the `.env` file and apply the migrations as shown above, then start all services:
+
+```bash
+docker compose --profile app up -d --build
+curl http://localhost:8080/api/health
+```
+
 ## Tests
 
 ```bash
@@ -105,4 +115,4 @@ GitHub Actions builds the solution and runs the tests on every pull request.
 
 ## Planned
 
-- Docker image for the API
+- Simple admin panel
