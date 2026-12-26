@@ -29,7 +29,7 @@ public class ServiceTicket
     {
         if (!CanChange(Status, newStatus))
         {
-            throw new InvalidOperationException(
+            throw new BusinessRuleException(
                 $"Status cannot change from {Status} to {newStatus}.");
         }
 
@@ -40,7 +40,7 @@ public class ServiceTicket
     {
         if (Status != ServiceTicketStatus.Repairing)
         {
-            throw new InvalidOperationException(
+            throw new BusinessRuleException(
                 "Parts can only be used while the ticket is in Repairing status.");
         }
 

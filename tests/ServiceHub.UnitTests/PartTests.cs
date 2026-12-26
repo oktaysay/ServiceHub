@@ -1,3 +1,4 @@
+using ServiceHub.Domain;
 using ServiceHub.Domain.Parts;
 
 namespace ServiceHub.UnitTests;
@@ -19,7 +20,7 @@ public class PartTests
     {
         var part = new Part("Screen", 3);
 
-        Assert.Throws<InvalidOperationException>(() => part.DecreaseStock(5));
+        Assert.Throws<BusinessRuleException>(() => part.DecreaseStock(5));
 
         Assert.Equal(3, part.StockQuantity);
     }
