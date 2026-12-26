@@ -45,6 +45,28 @@ public class CustomersController : ControllerBase
         return Ok(customers);
     }
 
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<CustomerResponse>> Update(
+        Guid id,
+        UpdateCustomerRequest request,
+        CancellationToken cancellationToken)
+    {
+        var customer = await _dbContext.Customers
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+        if (customer is null)
+        {
+            return NotFound();
+        }
+
+        customer.ChangeFullName(request.FullName);
+        customer.ChangePhoneNumber(request.PhoneNumber);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return Ok(new CustomerResponse(
+            customer.Id, customer.FullName, customer.PhoneNumber));
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CustomerResponse>> GetById(
         Guid id,
