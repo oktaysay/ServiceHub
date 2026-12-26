@@ -40,6 +40,8 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
 
@@ -55,6 +57,8 @@ if (app.Environment.IsDevelopment())
         app.Configuration["Seed:AdminEmail"],
         app.Configuration["Seed:AdminPassword"]);
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

@@ -22,7 +22,7 @@ public class Part
 
       if (quantity > StockQuantity)
         {
-            throw new InvalidOperationException("Insufficient stock.");
+            throw new BusinessRuleException("Insufficient stock.");
         }
 
         StockQuantity -= quantity;

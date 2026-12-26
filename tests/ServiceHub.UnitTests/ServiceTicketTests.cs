@@ -1,3 +1,4 @@
+using ServiceHub.Domain;
 using ServiceHub.Domain.ServiceTickets;
 
 namespace ServiceHub.UnitTests;
@@ -27,7 +28,7 @@ public class ServiceTicketTests
     {
         var ticket = new ServiceTicket(Guid.NewGuid(), "Screen is broken");
 
-        Assert.Throws<InvalidOperationException>(
+        Assert.Throws<BusinessRuleException>(
             () => ticket.ChangeStatus(ServiceTicketStatus.Delivered));
 
         Assert.Equal(ServiceTicketStatus.Received, ticket.Status);
